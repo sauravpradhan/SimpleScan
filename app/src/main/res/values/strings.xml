@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">SimpleScan</string>
+    <string name="scan_doc_btn_text"> Scan document</string>
+    <string name="pdf_saved_msg">Document saved to selected folder</string>
+    <string name="scan_doc_main_text">Scan a document</string>
+    <string name="screen_summary_main_text">PDF/JPEG • Auto-crop • High quality</string>
+    <string name="settings_output_format"> Output format</string>
+    <string name="settings_title"> Scan settings</string>
+    <string name="settings_pdf_option">As PDF document</string>
+    <string name="settings_jpeg_option">As JPEG image</string>
+    <string name="files_saved_msg">Document saved in JPEG format</string>
+</resources>
