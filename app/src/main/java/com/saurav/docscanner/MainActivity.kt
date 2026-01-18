@@ -1,6 +1,7 @@
 package com.saurav.docscanner
 
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +61,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.getString
+import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
 import androidx.wear.compose.material.Icon
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
@@ -67,21 +73,30 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
+sealed class ScannedDocument {
+    data class Pdf(val uri: Uri) : ScannedDocument()
+    data class Jpeg(val pages: List<GmsDocumentScanningResult.Page>) : ScannedDocument()
+}
+
+const val ACTION_TILE_SCAN = "com.saurav.docscanner.ACTION_TILE_SCAN"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val launchedFromTile = intent?.action == ACTION_TILE_SCAN
         enableEdgeToEdge()
         setContent {
             DocScannerTheme {
-                ScanScreen()
+                ScanScreen(autoStartScan = launchedFromTile)
             }
         }
     }
 }
 
-@Composable
+/*@Composable
 fun DocumentScannerLauncher(
     options: GmsDocumentScannerOptions,
+    triggerScan: Boolean,
     onResult: (GmsDocumentScanningResult?) -> Unit,
     onError: (Exception) -> Unit
 ) {
@@ -123,7 +138,7 @@ fun DocumentScannerLauncher(
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.scan_doc_main_text))
     }
-}
+}*/
 
 fun saveScannedImage(
     context: Context,
@@ -167,7 +182,7 @@ fun savePdfToSelectedFolder(
     treeUri: Uri
 ): Uri {
     val resolver = context.contentResolver
-    val pickedDir = androidx.documentfile.provider.DocumentFile
+    val pickedDir = DocumentFile
         .fromTreeUri(context, treeUri)
         ?: throw IllegalStateException("Invalid folder")
 
@@ -192,7 +207,7 @@ fun saveJpegToSelectedFolder(
     fileName: String
 ) {
     val resolver = context.contentResolver
-    val pickedDir = androidx.documentfile.provider.DocumentFile
+    val pickedDir = DocumentFile
         .fromTreeUri(context, treeUri)
         ?: return
 
@@ -208,12 +223,13 @@ fun saveJpegToSelectedFolder(
     }
 }
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
-fun ScanScreen() {
+fun ScanScreen(autoStartScan: Boolean = false) {
     val context = LocalContext.current
     var pendingPdfUri: Uri? = remember { null }
     var pendingJpegPages by remember { mutableStateOf<List<GmsDocumentScanningResult.Page>?>(null) }
-
+    var lastScannedDocument by remember { mutableStateOf<ScannedDocument?>(null) }
 
     //Prefrences logic
     val scope = rememberCoroutineScope()
@@ -227,24 +243,15 @@ fun ScanScreen() {
         .collectAsState(initial = LaunchMode.SHOW_SCREEN)
     var showSettings by remember { mutableStateOf(false) }
 
-    /*val folderPickerLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.OpenDocumentTree()
-        ) { treeUri ->
-            if (treeUri != null && pendingPdfUri != null) {
-                savePdfToSelectedFolder(
-                    context,
-                    pendingPdfUri!!,
-                    treeUri
-                )
 
-                Toast.makeText(
-                    context,
-                    R.string.pdf_saved_msg,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }*/
+    var triggerScan by remember { mutableStateOf(false) }
+
+    LaunchedEffect(autoStartScan) {
+        if (autoStartScan) {
+            triggerScan = true
+        }
+    }
+
     val folderPickerLauncher =
         rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocumentTree()
@@ -272,10 +279,18 @@ fun ScanScreen() {
                 )
             }
             pendingJpegPages = null
+            val formatStr = when (outputFormat) {
+                OutputFormat.PDF -> "PDF"
+                OutputFormat.JPEG -> "JPEG"
+            }
 
+            val msg = context.getString(
+                R.string.files_saved_msg,
+                formatStr
+            )
             Toast.makeText(
                 context,
-                R.string.files_saved_msg, // "Files saved"
+                msg, // "Files saved"
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -355,40 +370,26 @@ fun ScanScreen() {
 
                 Spacer(Modifier.height(24.dp))
 
-                /*DocumentScannerLauncher(
-                    options = options,
-                    onResult = { result ->
-                        result?.pages?.forEachIndexed { index, page ->
-                            saveScannedImage(
-                                context,
-                                page.imageUri,
-                                "scan_page_${index + 1}.jpg"
-                            )
-                        }
-
-                        result?.pdf?.let { pdf ->
-                            pendingPdfUri = pdf.uri
-                            folderPickerLauncher.launch(null)
-                        }
-                    },
-                    onError = {
-                        Log.e("Scanner", "Scan failed", it)
-                    }
-                )*/
                 DocumentScannerLauncher(
                     options = options,
+                    triggerScan = triggerScan,
+                    onScanConsumed = { triggerScan = false },
                     onResult = { result ->
 
                         when (outputFormat) {
 
                             OutputFormat.JPEG -> {
-                                pendingJpegPages = result?.pages
-                                folderPickerLauncher.launch(null)
+                                result?.pages?.let { pages ->
+                                    pendingJpegPages = pages
+                                    lastScannedDocument = ScannedDocument.Jpeg(pages)
+                                    folderPickerLauncher.launch(null)
+                                }
                             }
 
                             OutputFormat.PDF -> {
                                 result?.pdf?.let { pdf ->
                                     pendingPdfUri = pdf.uri
+                                    lastScannedDocument = ScannedDocument.Pdf(pdf.uri)
                                     folderPickerLauncher.launch(null)
                                 }
                             }
@@ -398,6 +399,23 @@ fun ScanScreen() {
                         Log.e("Scanner", "Scan failed", it)
                     }
                 )
+
+                Spacer(Modifier.height(24.dp))
+
+                Button(
+                    onClick = {
+                        shareLastScanned(context, lastScannedDocument)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Share Last Document")
+                }
 
             }
         }
@@ -569,4 +587,106 @@ fun SettingsOptionRow(
 fun openUrl(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     context.startActivity(intent)
+}
+
+fun shareLastScanned(context: Context, doc: ScannedDocument?) {
+    if (doc == null) {
+        Toast.makeText(context, getString(context, R.string.no_doc_msg), Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+    }
+
+    when (doc) {
+        is ScannedDocument.Pdf -> {
+            intent.type = "application/pdf"
+            intent.putExtra(Intent.EXTRA_STREAM, getShareableUri(context, doc.uri))
+        }
+
+        is ScannedDocument.Jpeg -> {
+            val pages = doc.pages
+            if (pages.size == 1) {
+                intent.type = "image/jpeg"
+                intent.putExtra(
+                    Intent.EXTRA_STREAM,
+                    getShareableUri(context, pages.first().imageUri)
+                )
+            } else {
+                // For multiple JPEGs, use SEND_MULTIPLE
+                val uris = ArrayList<Uri>(pages.map { it.imageUri })
+                intent.action = Intent.ACTION_SEND_MULTIPLE
+                intent.type = "image/*"
+                intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            }
+        }
+    }
+
+    try {
+        context.startActivity(Intent.createChooser(intent, "Share Document"))
+    } catch (e: Exception) {
+        Toast.makeText(context, getString(context, R.string.no_app_msg), Toast.LENGTH_SHORT).show()
+    }
+}
+
+fun getShareableUri(context: Context, fileUri: Uri): Uri {
+    val file = File(fileUri.path!!)
+    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+}
+
+@Composable
+fun DocumentScannerLauncher(
+    options: GmsDocumentScannerOptions,
+    triggerScan: Boolean,
+    onScanConsumed: () -> Unit,
+    onResult: (GmsDocumentScanningResult?) -> Unit,
+    onError: (Exception) -> Unit
+) {
+    val context = LocalContext.current
+    val activity = context as? Activity ?: return
+
+    val scanner = remember(options) {
+        GmsDocumentScanning.getClient(options)
+    }
+
+    val scannerLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartIntentSenderForResult()
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                onResult(GmsDocumentScanningResult.fromActivityResultIntent(result.data))
+            } else {
+                onResult(null)
+            }
+        }
+
+    fun startScan() {
+        scanner.getStartScanIntent(activity)
+            .addOnSuccessListener { intentSender ->
+                scannerLauncher.launch(
+                    IntentSenderRequest.Builder(intentSender).build()
+                )
+            }
+            .addOnFailureListener(onError)
+    }
+
+    LaunchedEffect(triggerScan) {
+        if (triggerScan) {
+            startScan()
+            onScanConsumed()   // prevents infinite relaunch on recomposition
+        }
+    }
+
+    Button(
+        onClick = { startScan() },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = Icons.Default.CameraAlt,
+            contentDescription = null
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.scan_doc_main_text))
+    }
 }
