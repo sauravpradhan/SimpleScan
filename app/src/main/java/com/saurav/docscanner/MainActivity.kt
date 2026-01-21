@@ -15,33 +15,36 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -57,10 +60,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.getString
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
@@ -92,53 +101,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-/*@Composable
-fun DocumentScannerLauncher(
-    options: GmsDocumentScannerOptions,
-    triggerScan: Boolean,
-    onResult: (GmsDocumentScanningResult?) -> Unit,
-    onError: (Exception) -> Unit
-) {
-    val context = LocalContext.current
-    val activity = context as? Activity ?: return
-
-    val scanner = remember(options) {
-        GmsDocumentScanning.getClient(options)
-    }
-
-    val scannerLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.StartIntentSenderForResult()
-        ) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                onResult(
-                    GmsDocumentScanningResult.fromActivityResultIntent(result.data)
-                )
-            } else {
-                onResult(null)
-            }
-        }
-    Button(
-        onClick = {
-            scanner.getStartScanIntent(activity)
-                .addOnSuccessListener { intentSender ->
-                    scannerLauncher.launch(
-                        IntentSenderRequest.Builder(intentSender).build()
-                    )
-                }
-                .addOnFailureListener(onError)
-        },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Icon(
-            imageVector = Icons.Default.CameraAlt,
-            contentDescription = null
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.scan_doc_main_text))
-    }
-}*/
 
 fun saveScannedImage(
     context: Context,
@@ -306,120 +268,119 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             )
             .build()
     }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center
+            .padding(20.dp)
     ) {
 
-        ElevatedCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
         ) {
 
             Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 64.dp, start = 16.dp, end = 16.dp), // top padding + horizontal padding
+                horizontalAlignment = Alignment.Start // align to left, or use CenterHorizontally
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Description,
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                ShimmerTitle("Ready to scan?")
 
-                    IconButton(onClick = { showSettings = true }) {
-                        Surface(
-                            modifier = Modifier.size(36.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            tonalElevation = 2.dp
-                        ) {
-                            IconButton(onClick = { showSettings = true }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Settings,
-                                    contentDescription = "Settings",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                Text(
-                    text = stringResource(R.string.scan_doc_btn_text),
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = stringResource(R.string.screen_summary_main_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(Modifier.height(24.dp))
-
-                DocumentScannerLauncher(
-                    options = options,
-                    triggerScan = triggerScan,
-                    onScanConsumed = { triggerScan = false },
-                    onResult = { result ->
-
-                        when (outputFormat) {
-
-                            OutputFormat.JPEG -> {
-                                result?.pages?.let { pages ->
-                                    pendingJpegPages = pages
-                                    lastScannedDocument = ScannedDocument.Jpeg(pages)
-                                    folderPickerLauncher.launch(null)
-                                }
-                            }
-
-                            OutputFormat.PDF -> {
-                                result?.pdf?.let { pdf ->
-                                    pendingPdfUri = pdf.uri
-                                    lastScannedDocument = ScannedDocument.Pdf(pdf.uri)
-                                    folderPickerLauncher.launch(null)
-                                }
-                            }
-                        }
-                    },
-                    onError = {
-                        Log.e("Scanner", "Scan failed", it)
-                    }
-                )
-
-                Spacer(Modifier.height(24.dp))
-
-                Button(
-                    onClick = {
-                        shareLastScanned(context, lastScannedDocument)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Share Last Document")
-                }
+                Spacer(modifier = Modifier.height(32.dp))
 
             }
+
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+
+                // LEFT: Scan (tall)
+                ActionCard(
+                    icon = Icons.Default.DocumentScanner,
+                    title = "Scan",
+                    subtitle = "Documents, IDs",
+                    modifier = Modifier.weight(1f)
+                ) {
+                    triggerScan = true
+                }
+
+                // RIGHT: Share + Settings
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+
+                    ActionCard(
+                        icon = Icons.Default.Share,
+                        title = "Share",
+                        subtitle = "Last document",
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        shareLastScanned(context, lastScannedDocument)
+                    }
+
+                    ActionCard(
+                        icon = Icons.Default.Settings,
+                        title = "Settings",
+                        subtitle = "PDF/JPEG, About",
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        showSettings = true
+                    }
+                }
+            }
+
+
+            //Test code end
+            Spacer(modifier = Modifier.weight(1f))
+            // AdMob placeholder bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    )
+            ) {
+                AdBanner()
+            }
+
         }
+
+        // Floating hidden scanner button (logic unchanged)
+        DocumentScannerLauncher(
+            options = options,
+            triggerScan = triggerScan,
+            onScanConsumed = { triggerScan = false },
+            onResult = { result ->
+                when (outputFormat) {
+                    OutputFormat.JPEG -> {
+                        result?.pages?.let { pages ->
+                            pendingJpegPages = pages
+                            lastScannedDocument = ScannedDocument.Jpeg(pages)
+                            folderPickerLauncher.launch(null)
+                        }
+                    }
+
+                    OutputFormat.PDF -> {
+                        result?.pdf?.let { pdf ->
+                            pendingPdfUri = pdf.uri
+                            lastScannedDocument = ScannedDocument.Pdf(pdf.uri)
+                            folderPickerLauncher.launch(null)
+                        }
+                    }
+                }
+            },
+            onError = {
+                Log.e("Scanner", "Scan failed", it)
+            }
+        )
     }
+
     if (showSettings) {
         AlertDialog(
             onDismissRequest = { showSettings = false },
@@ -481,7 +442,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
 
                             Divider(
                                 modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
+
                             )
 
                             Column(
@@ -496,14 +457,13 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                                 Text(
                                     text = BuildConfig.VERSION_DISPLAY,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
 
                                 // Copyright (clickable)
                                 Text(
                                     text = "© 2026 prad.saurav@gmail.com",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.clickable {
                                         openUrl(
                                             context,
@@ -516,7 +476,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                                 Text(
                                     text = "Saurav Pradhan",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.clickable {
                                         openUrl(context, "https://github.com/sauravpradhan")
                                     }
@@ -556,7 +516,6 @@ fun SettingsOptionRow(
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
 
@@ -570,8 +529,7 @@ fun SettingsOptionRow(
             subtitle?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
@@ -678,7 +636,7 @@ fun DocumentScannerLauncher(
         }
     }
 
-    Button(
+   /* Button(
         onClick = { startScan() },
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -688,5 +646,87 @@ fun DocumentScannerLauncher(
         )
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.scan_doc_main_text))
+    }*/
+}
+@Composable
+fun ActionCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    ElevatedCard(
+        modifier = modifier      // ✅ USE THE PASSED MODIFIER
+            .clickable { onClick() },
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Icon(icon, contentDescription = null,
+                modifier = Modifier.size(24.dp))
+
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
     }
+}
+@Composable
+fun AdBanner( modifier: Modifier = Modifier) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(60.dp),
+        tonalElevation = 2.dp,
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Box(
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "AdMob Banner",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+
+@Composable
+fun ShimmerTitle(text: String) {
+    val transition = rememberInfiniteTransition(label = "")
+    val offset by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2000, easing = LinearEasing)
+        ),
+        label = ""
+    )
+
+    val brush = Brush.linearGradient(
+        colors = listOf(
+            Color.DarkGray,
+            Color.White,
+            Color.DarkGray
+        ),
+        start = Offset(offset - 300f, 0f),
+        end = Offset(offset, 0f)
+    )
+
+    Text(
+        text = text,
+        fontSize = 34.sp,
+        fontWeight = FontWeight.Bold,
+        style = TextStyle(brush = brush)
+    )
 }
