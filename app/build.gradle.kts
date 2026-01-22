@@ -71,5 +71,6 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.datastore:datastore-preferences:1.2.0")
     implementation("androidx.datastore:datastore-preferences-core:1.2.0")
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
 
 }

@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -70,10 +69,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat.getString
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import androidx.wear.compose.material.Icon
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -92,6 +96,7 @@ const val ACTION_TILE_SCAN = "com.saurav.docscanner.ACTION_TILE_SCAN"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MobileAds.initialize(this)
         val launchedFromTile = intent?.action == ACTION_TILE_SCAN
         enableEdgeToEdge()
         setContent {
@@ -327,7 +332,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                     ActionCard(
                         icon = Icons.Default.Settings,
                         title = "Settings",
-                        subtitle = "PDF/JPEG, About",
+                        subtitle = "Output PDF/JPEG, About",
                         modifier = Modifier.weight(1f)
                     ) {
                         showSettings = true
@@ -681,24 +686,29 @@ fun ActionCard(
     }
 }
 @Composable
-fun AdBanner( modifier: Modifier = Modifier) {
+fun AdBanner(
+    modifier: Modifier = Modifier
+) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp),
-        tonalElevation = 2.dp,
-        shape = MaterialTheme.shapes.medium
+        modifier = modifier.fillMaxWidth(),
+        tonalElevation = 2.dp
+        //shape = MaterialTheme.shapes.medium
     ) {
-        Box(
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "AdMob Banner",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        AndroidView(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            factory = { context ->
+                AdView(context).apply {
+                    setAdSize(AdSize.BANNER)
+                    adUnitId = "ca-app-pub-3940256099942544/6300978111" // test
+                    loadAd(AdRequest.Builder().build())
+                }
+            }
+        )
     }
 }
+
 
 
 @Composable
