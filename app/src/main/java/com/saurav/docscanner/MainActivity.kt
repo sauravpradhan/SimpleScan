@@ -93,6 +93,7 @@ sealed class ScannedDocument {
 
 const val ACTION_TILE_SCAN = "com.saurav.docscanner.ACTION_TILE_SCAN"
 
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,42 +106,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}
-
-fun saveScannedImage(
-    context: Context,
-    imageUri: Uri,
-    fileName: String = "scan_${System.currentTimeMillis()}.jpg"
-): File {
-    val inputStream = context.contentResolver.openInputStream(imageUri)
-        ?: throw IllegalStateException("Unable to open input stream")
-
-    val outputFile = File(context.filesDir, fileName)
-
-    FileOutputStream(outputFile).use { output ->
-        inputStream.use { input ->
-            input.copyTo(output)
-        }
-    }
-    return outputFile
-}
-
-fun saveScannedPdf(
-    context: Context,
-    pdfUri: Uri,
-    fileName: String = "scan_${System.currentTimeMillis()}.pdf"
-): File {
-    val inputStream = context.contentResolver.openInputStream(pdfUri)
-        ?: throw IllegalStateException("Unable to open PDF input stream")
-
-    val outputFile = File(context.filesDir, fileName)
-
-    FileOutputStream(outputFile).use { output ->
-        inputStream.use { input ->
-            input.copyTo(output)
-        }
-    }
-    return outputFile
 }
 
 fun savePdfToSelectedFolder(
@@ -223,7 +188,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
         rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocumentTree()
         ) { treeUri ->
-
+            Log.d("s@urax", "FolderPicker Launcher:" + treeUri);
             treeUri ?: return@rememberLauncherForActivityResult
 
             // ---- PDF ----
@@ -287,10 +252,14 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 64.dp, start = 16.dp, end = 16.dp), // top padding + horizontal padding
+                    .padding(
+                        top = 64.dp,
+                        start = 16.dp,
+                        end = 16.dp
+                    ), // top padding + horizontal padding
                 horizontalAlignment = Alignment.Start // align to left, or use CenterHorizontally
             ) {
-                ShimmerTitle("Ready to scan?")
+                ShimmerTitle(stringResource(R.string.main_text))
 
                 Spacer(modifier = Modifier.height(32.dp))
 
@@ -307,8 +276,8 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                 // LEFT: Scan (tall)
                 ActionCard(
                     icon = Icons.Default.DocumentScanner,
-                    title = "Scan",
-                    subtitle = "Documents, IDs",
+                    title = stringResource(R.string.scan_title),
+                    subtitle = stringResource(R.string.scan_subtitle),
                     modifier = Modifier.weight(1f)
                 ) {
                     triggerScan = true
@@ -322,8 +291,8 @@ fun ScanScreen(autoStartScan: Boolean = false) {
 
                     ActionCard(
                         icon = Icons.Default.Share,
-                        title = "Share",
-                        subtitle = "Last document",
+                        title = stringResource(R.string.share_title),
+                        subtitle = stringResource(R.string.share_subtitle),
                         modifier = Modifier.weight(1f)
                     ) {
                         shareLastScanned(context, lastScannedDocument)
@@ -331,8 +300,8 @@ fun ScanScreen(autoStartScan: Boolean = false) {
 
                     ActionCard(
                         icon = Icons.Default.Settings,
-                        title = "Settings",
-                        subtitle = "Output PDF/JPEG, About",
+                        title = stringResource(R.string.settings_title),
+                        subtitle = stringResource(R.string.settings_subtitle),
                         modifier = Modifier.weight(1f)
                     ) {
                         showSettings = true
@@ -341,14 +310,14 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             }
 
 
-            //Test code end
             Spacer(modifier = Modifier.weight(1f))
             // AdMob placeholder bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                        bottom = WindowInsets.navigationBars.asPaddingValues()
+                            .calculateBottomPadding()
                     )
             ) {
                 AdBanner()
@@ -381,7 +350,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                 }
             },
             onError = {
-                Log.e("Scanner", "Scan failed", it)
+                Log.e("s@urax", "Scan failed", it)
             }
         )
     }
@@ -391,7 +360,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             onDismissRequest = { showSettings = false },
             title = {
                 Text(
-                    stringResource(R.string.settings_title),
+                    stringResource(R.string.settings_main_title),
                     style = MaterialTheme.typography.titleLarge
                 )
             },
@@ -448,7 +417,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                             Divider(
                                 modifier = Modifier.padding(horizontal = 16.dp),
 
-                            )
+                                )
 
                             Column(
                                 modifier = Modifier
@@ -466,7 +435,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
 
                                 // Copyright (clickable)
                                 Text(
-                                    text = "© 2026 prad.saurav@gmail.com",
+                                    text = "© 2026 Privacy Policy",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.clickable {
@@ -476,10 +445,9 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                                         )
                                     }
                                 )
-
                                 // Developer info
                                 Text(
-                                    text = "Saurav Pradhan",
+                                    text = "Developer Info",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.clickable {
@@ -625,6 +593,7 @@ fun DocumentScannerLauncher(
         }
 
     fun startScan() {
+        Log.d("s@urax", "StartScan");
         scanner.getStartScanIntent(activity)
             .addOnSuccessListener { intentSender ->
                 scannerLauncher.launch(
@@ -640,19 +609,8 @@ fun DocumentScannerLauncher(
             onScanConsumed()   // prevents infinite relaunch on recomposition
         }
     }
-
-   /* Button(
-        onClick = { startScan() },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Icon(
-            imageVector = Icons.Default.CameraAlt,
-            contentDescription = null
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.scan_doc_main_text))
-    }*/
 }
+
 @Composable
 fun ActionCard(
     icon: ImageVector,
@@ -662,7 +620,7 @@ fun ActionCard(
     onClick: () -> Unit
 ) {
     ElevatedCard(
-        modifier = modifier      // ✅ USE THE PASSED MODIFIER
+        modifier = modifier
             .clickable { onClick() },
         shape = MaterialTheme.shapes.large
     ) {
@@ -672,8 +630,10 @@ fun ActionCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(icon, contentDescription = null,
-                modifier = Modifier.size(24.dp))
+            Icon(
+                icon, contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
 
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium)
@@ -685,6 +645,7 @@ fun ActionCard(
         }
     }
 }
+
 @Composable
 fun AdBanner(
     modifier: Modifier = Modifier
@@ -708,7 +669,6 @@ fun AdBanner(
         )
     }
 }
-
 
 
 @Composable

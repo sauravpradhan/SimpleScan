@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DocScan</string>
+    <string name="settings_output_format">Format de sortie</string>
+    <string name="settings_main_title">Paramètres de numérisation</string>
+    <string name="settings_pdf_option">En tant que document PDF</string>
+    <string name="settings_jpeg_option">En tant qu\’image JPEG</string>
+    <string name="files_saved_msg">Document enregistré au format %s</string>
+    <string name="no_app_msg">Aucune application disponible pour partager ce fichier</string>
+    <string name="no_doc_msg">Aucun document à partager</string>
+    <string name="my_default_tile_label">Numériser un document</string>
+    <string name="main_text">Prêt à numériser ?</string>
+    <string name="scan_title">Numériser</string>
+    <string name="scan_subtitle">Documents, pièces d\’identité</string>
+    <string name="share_title">Partager</string>
+    <string name="share_subtitle">Dernier document</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_subtitle">Sortie PDF/JPEG, À propos</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DocScan</string>
+    <string name="settings_output_format">Μορφή εξόδου</string>
+    <string name="settings_main_title">Ρυθμίσεις σάρωσης</string>
+    <string name="settings_pdf_option">Ως έγγραφο PDF</string>
+    <string name="settings_jpeg_option">Ως εικόνα JPEG</string>
+    <string name="files_saved_msg">Το έγγραφο αποθηκεύτηκε σε μορφή %s</string>
+    <string name="no_app_msg">Δεν υπάρχει διαθέσιμη εφαρμογή για κοινή χρήση αυτού του αρχείου</string>
+    <string name="no_doc_msg">Δεν υπάρχει έγγραφο για κοινή χρήση</string>
+    <string name="my_default_tile_label">Σάρωση εγγράφου</string>
+    <string name="main_text">Έτοιμοι για σάρωση;</string>
+    <string name="scan_title">Σάρωση</string>
+    <string name="scan_subtitle">Έγγραφα, ταυτότητες</string>
+    <string name="share_title">Κοινή χρήση</string>
+    <string name="share_subtitle">Τελευταίο έγγραφο</string>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_subtitle">Έξοδος PDF/JPEG, Πληροφορίες</string>
+</resources>

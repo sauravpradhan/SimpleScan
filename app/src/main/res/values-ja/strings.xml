@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DocScan</string>
+    <string name="settings_output_format">出力形式</string>
+    <string name="settings_main_title">スキャン設定</string>
+    <string name="settings_pdf_option">PDFドキュメントとして</string>
+    <string name="settings_jpeg_option">JPEG画像として</string>
+    <string name="files_saved_msg">%s形式でドキュメントを保存しました</string>
+    <string name="no_app_msg">このファイルを共有できるアプリがありません</string>
+    <string name="no_doc_msg">共有するドキュメントがありません</string>
+    <string name="my_default_tile_label">ドキュメントをスキャン</string>
+    <string name="main_text">スキャンの準備はできましたか？</string>
+    <string name="scan_title">スキャン</string>
+    <string name="scan_subtitle">書類、ID</string>
+    <string name="share_title">共有</string>
+    <string name="share_subtitle">最後のドキュメント</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_subtitle">PDF/JPEG出力、情報</string>
+</resources>

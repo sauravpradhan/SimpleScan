@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DocScan</string>
+    <string name="settings_output_format">Ausgabeformat</string>
+    <string name="settings_main_title">Scan-Einstellungen</string>
+    <string name="settings_pdf_option">Als PDF-Dokument</string>
+    <string name="settings_jpeg_option">Als JPEG-Bild</string>
+    <string name="files_saved_msg">Dokument im Format %s gespeichert</string>
+    <string name="no_app_msg">Keine App zum Teilen dieser Datei verfügbar</string>
+    <string name="no_doc_msg">Kein Dokument zum Teilen vorhanden</string>
+    <string name="my_default_tile_label">Dokument scannen</string>
+    <string name="main_text">Bereit zum Scannen?</string>
+    <string name="scan_title">Scannen</string>
+    <string name="scan_subtitle">Dokumente, Ausweise</string>
+    <string name="share_title">Teilen</string>
+    <string name="share_subtitle">Letztes Dokument</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_subtitle">PDF/JPEG-Ausgabe, Info</string>
+</resources>

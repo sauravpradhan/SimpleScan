@@ -5,8 +5,8 @@ plugins {
 }
 val versionMajor = 1
 val versionMinor = 0
-val versionPatch = 0 // Increment versionPatch(+1) till 9 [increment versionMinor(+1) after 9 by resetting versionPatch to 0]
-val versionBuild = 0 // Always Increment versionBuild(+1) [Eveng if versionMajor/versionMinor changes]
+val versionPatch = 1 // Increment versionPatch(+1) till 9 [increment versionMinor(+1) after 9 by resetting versionPatch to 0]
+val versionBuild = 1 // Always Increment versionBuild(+1) [Even if versionMajor/versionMinor changes]
 android {
     namespace = "com.saurav.docscanner"
     compileSdk = 36
@@ -16,14 +16,13 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            buildConfigField("String", "VERSION_DISPLAY", "\"Version $versionMajor.$versionMinor.$versionPatch (Compose)\"")
+            buildConfigField("String", "VERSION_DISPLAY", "\"Version $versionMajor.$versionMinor.$versionPatch\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -31,7 +30,7 @@ android {
             )
         }
         debug {
-            buildConfigField("String", "VERSION_DISPLAY", "\"Version $versionMajor.$versionMinor.$versionPatch (Compose)\"")
+            buildConfigField("String", "VERSION_DISPLAY", "\"Version $versionMajor.$versionMinor.$versionPatch\"")
         }
     }
     compileOptions {

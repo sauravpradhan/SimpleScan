@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">DocScan</string>
+    <string name="settings_output_format">출력 형식</string>
+    <string name="settings_main_title">스캔 설정</string>
+    <string name="settings_pdf_option">PDF 문서로</string>
+    <string name="settings_jpeg_option">JPEG 이미지로</string>
+    <string name="files_saved_msg">%s 형식으로 문서가 저장되었습니다</string>
+    <string name="no_app_msg">이 파일을 공유할 수 있는 앱이 없습니다</string>
+    <string name="no_doc_msg">공유할 문서가 없습니다</string>
+    <string name="my_default_tile_label">문서 스캔</string>
+    <string name="main_text">스캔할 준비가 되셨나요?</string>
+    <string name="scan_title">스캔</string>
+    <string name="scan_subtitle">문서, 신분증</string>
+    <string name="share_title">공유</string>
+    <string name="share_subtitle">마지막 문서</string>
+    <string name="settings_title">설정</string>
+    <string name="settings_subtitle">PDF/JPEG 출력, 정보</string>
+</resources>
