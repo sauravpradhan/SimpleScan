@@ -85,11 +85,18 @@ import com.saurav.docscanner.ui.theme.DocScannerTheme
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 sealed class ScannedDocument {
     data class Pdf(val uri: Uri) : ScannedDocument()
     data class Jpeg(val pages: List<GmsDocumentScanningResult.Page>) : ScannedDocument()
 }
+val timeStamp = SimpleDateFormat(
+    "yyyyMMdd_HHmmss",
+    Locale.getDefault()
+).format(Date())
 
 const val ACTION_TILE_SCAN = "com.saurav.docscanner.ACTION_TILE_SCAN"
 
@@ -120,7 +127,7 @@ fun savePdfToSelectedFolder(
 
     val newFile = pickedDir.createFile(
         "application/pdf",
-        "scan_${System.currentTimeMillis()}.pdf"
+        "DocScan_$timeStamp.pdf"
     ) ?: throw IllegalStateException("Failed to create file")
 
     resolver.openInputStream(sourcePdfUri)?.use { input ->
@@ -207,7 +214,8 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                     context,
                     page.imageUri,
                     treeUri,
-                    "scan_${index + 1}.jpg"
+
+                            "DocScan_$timeStamp.jpg"
                 )
             }
             pendingJpegPages = null
