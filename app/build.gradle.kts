@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 val versionMajor = 1
-val versionMinor = 0
+val versionMinor = 1
 val versionPatch = 1 // Increment versionPatch(+1) till 9 [increment versionMinor(+1) after 9 by resetting versionPatch to 0]
 val versionBuild = 1 // Always Increment versionBuild(+1) [Even if versionMajor/versionMinor changes]
 android {
@@ -60,6 +60,9 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.compose.material)
     implementation(libs.ui)
+    implementation(libs.androidx.foundation)
+    implementation(libs.androidx.ui.text)
+    implementation(libs.androidx.animation.core)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

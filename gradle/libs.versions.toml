@@ -33,6 +33,10 @@ play-services-mlkit-document-scanner = { module = "com.google.android.gms:play-s
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "documentfile" }
 androidx-compose-material = { group = "androidx.wear.compose", name = "compose-material", version.ref = "composeMaterial" }
 ui = { group = "androidx.compose.ui", name = "ui", version.ref = "ui" }
+androidx-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-ui-text = { group = "androidx.compose.ui", name = "ui-text" }
+androidx-animation-core = { group = "androidx.compose.animation", name = "animation-core" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
