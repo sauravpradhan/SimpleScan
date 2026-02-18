@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -28,13 +29,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Image
@@ -63,6 +68,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -93,6 +99,7 @@ sealed class ScannedDocument {
     data class Pdf(val uri: Uri) : ScannedDocument()
     data class Jpeg(val pages: List<GmsDocumentScanningResult.Page>) : ScannedDocument()
 }
+
 val timeStamp = SimpleDateFormat(
     "yyyyMMdd_HHmmss",
     Locale.getDefault()
@@ -215,7 +222,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                     page.imageUri,
                     treeUri,
 
-                            "DocScan_$timeStamp.jpg"
+                    "DocScan_$timeStamp.jpg"
                 )
             }
             pendingJpegPages = null
@@ -256,12 +263,15 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             modifier = Modifier
                 .fillMaxSize()
         ) {
-
+            val configuration = LocalConfiguration.current
+            val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val titleTopPadding = if (isLandscape) 20.dp else 64.dp
+            val titleBottomSpacing = if (isLandscape) 12.dp else 32.dp
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        top = 64.dp,
+                        top = titleTopPadding,
                         start = 16.dp,
                         end = 16.dp
                     ), // top padding + horizontal padding
@@ -269,62 +279,111 @@ fun ScanScreen(autoStartScan: Boolean = false) {
             ) {
                 ShimmerTitle(stringResource(R.string.main_text))
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(titleBottomSpacing))
 
             }
-
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-
-                // LEFT: Scan (tall)
-                ActionCard(
-                    icon = Icons.Default.DocumentScanner,
-                    title = stringResource(R.string.scan_title),
-                    subtitle = stringResource(R.string.scan_subtitle),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    triggerScan = true
-                }
-
-                // RIGHT: Share + Settings
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+            if (isLandscape) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
+                    // LEFT: Full height
                     ActionCard(
-                        icon = Icons.Default.Share,
-                        title = stringResource(R.string.share_title),
-                        subtitle = stringResource(R.string.share_subtitle),
-                        modifier = Modifier.weight(1f)
+                        icon = Icons.Default.DocumentScanner,
+                        title = stringResource(R.string.scan_title),
+                        subtitle = stringResource(R.string.scan_subtitle),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     ) {
-                        shareLastScanned(context, lastScannedDocument)
+                        triggerScan = true
                     }
 
+                    // RIGHT: Two half height
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+
+                        ActionCard(
+                            icon = Icons.Default.Share,
+                            title = stringResource(R.string.share_title),
+                            subtitle = stringResource(R.string.share_subtitle),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            shareLastScanned(context, lastScannedDocument)
+                        }
+
+                        ActionCard(
+                            icon = Icons.Default.Settings,
+                            title = stringResource(R.string.settings_title),
+                            subtitle = stringResource(R.string.settings_subtitle),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            showSettings = true
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // LEFT: Scan (tall)
                     ActionCard(
-                        icon = Icons.Default.Settings,
-                        title = stringResource(R.string.settings_title),
-                        subtitle = stringResource(R.string.settings_subtitle),
+                        icon = Icons.Default.DocumentScanner,
+                        title = stringResource(R.string.scan_title),
+                        subtitle = stringResource(R.string.scan_subtitle),
                         modifier = Modifier.weight(1f)
                     ) {
-                        showSettings = true
+                        triggerScan = true
+                    }
+
+                    // RIGHT: Share + Settings
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+
+                        ActionCard(
+                            icon = Icons.Default.Share,
+                            title = stringResource(R.string.share_title),
+                            subtitle = stringResource(R.string.share_subtitle),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            shareLastScanned(context, lastScannedDocument)
+                        }
+
+                        ActionCard(
+                            icon = Icons.Default.Settings,
+                            title = stringResource(R.string.settings_title),
+                            subtitle = stringResource(R.string.settings_subtitle),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            showSettings = true
+                        }
                     }
                 }
             }
-
-
-            Spacer(modifier = Modifier.weight(1f))
+            if (!isLandscape) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+            //Spacer(modifier = Modifier.weight(1f))
             // AdMob placeholder bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        bottom = WindowInsets.navigationBars.asPaddingValues()
+                        top = 16.dp,
+                        bottom = WindowInsets.navigationBars
+                            .asPaddingValues()
                             .calculateBottomPadding()
                     )
             ) {
@@ -364,6 +423,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
     }
 
     if (showSettings) {
+        val scrollState = rememberScrollState()
         AlertDialog(
             onDismissRequest = { showSettings = false },
             title = {
@@ -373,7 +433,11 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                 )
             },
             text = {
-                Column {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 500.dp)
+                        .verticalScroll(scrollState)
+                ) {
 
                     Text(
                         stringResource(R.string.settings_output_format),
@@ -627,6 +691,9 @@ fun ActionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val configuration = LocalConfiguration.current
+    val isLandscape =
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     ElevatedCard(
         modifier = modifier
             .clickable { onClick() },
@@ -635,8 +702,10 @@ fun ActionCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(if (isLandscape) 6.dp
+                else 10.dp),
+            verticalArrangement = if (isLandscape) Arrangement.Center
+            else Arrangement.SpaceBetween
         ) {
             Icon(
                 icon, contentDescription = null,
@@ -659,7 +728,9 @@ fun AdBanner(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp),
         tonalElevation = 2.dp
         //shape = MaterialTheme.shapes.medium
     ) {
@@ -700,10 +771,13 @@ fun ShimmerTitle(text: String) {
         start = Offset(offset - 300f, 0f),
         end = Offset(offset, 0f)
     )
-
+    val configuration = LocalConfiguration.current
+    val isLandscape =
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val dFontSize = if (isLandscape) 20.sp else 34.sp
     Text(
         text = text,
-        fontSize = 34.sp,
+        fontSize = dFontSize,
         fontWeight = FontWeight.Bold,
         style = TextStyle(brush = brush)
     )
