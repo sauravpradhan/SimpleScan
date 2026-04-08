@@ -16,7 +16,7 @@ class ScanningTileService : TileService() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = getString(R.string.app_name)
+            label = getString(R.string.scan_title)
             updateTile()
         }
     }
@@ -34,10 +34,7 @@ class ScanningTileService : TileService() {
         }
 
         val pi = PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         startActivityAndCollapse(pi)
