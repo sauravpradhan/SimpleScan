@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -338,7 +339,7 @@ fun ScanScreen(autoStartScan: Boolean = false) {
                             icon = Icons.Default.Settings,
                             title = stringResource(R.string.settings_title),
                             subtitle = stringResource(R.string.settings_subtitle),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             showSettings = true
                         }
@@ -661,8 +662,15 @@ fun ActionCard(
                 icon, contentDescription = null, modifier = Modifier.size(24.dp)
             )
 
-            Column {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Text(
+                    title, style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
@@ -672,6 +680,8 @@ fun ActionCard(
     }
 }
 
+//val adBannerId = "ca-app-pub-3940256099942544/6300978111" //test
+val adBannerId = "ca-app-pub-7595445644139994/2332456110"
 @Composable
 fun AdBanner(
     modifier: Modifier = Modifier
@@ -688,7 +698,7 @@ fun AdBanner(
                 .height(50.dp), factory = { context ->
                 AdView(context).apply {
                     setAdSize(AdSize.BANNER)
-                    adUnitId = "ca-app-pub-3940256099942544/6300978111" // test
+                    adUnitId = adBannerId
                     loadAd(AdRequest.Builder().build())
                 }
             })
