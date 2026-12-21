@@ -1,6 +1,6 @@
 # SimpleScan
 
-A simple, no-fuss document scanner for Android, powered by Google's ML Kit.
+A simple, no-fuss document scanner for Android(Compose Based), powered by Google's ML Kit.
 
 Scan documents, save them as PDF or JPEG, and access the scanner directly from your Quick Settings panel. No complicated menus or unnecessary features.
 
